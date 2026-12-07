@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, Home, PackageCheck, PhoneCall } from "lucide-react";
 import { formatNpr } from "@/lib/product";
+import PurchasePixel from "./purchase-pixel";
 
 export const metadata = { title: "Thank You | Nyanoshop", robots: { index: false, follow: false } };
 
@@ -11,6 +12,8 @@ export default async function ThankYouPage({ searchParams }: { searchParams: Pro
   const productName = params.product || "Beurer HK Comfort Heating Pad";
 
   return (
+    <>
+    <PurchasePixel orderId={params.orderId} total={total} productName={productName} quantity={quantity} />
     <main className="grid min-h-screen place-items-center bg-[#f5ede7] px-4 py-12">
       <div className="w-full max-w-2xl overflow-hidden rounded-[2.3rem] border border-[#e2d4cc] bg-white text-center soft-shadow">
         <div className="relative bg-[#8f1d2c] px-6 py-12 text-white"><div className="mx-auto grid size-20 place-items-center rounded-full border-4 border-white/30 bg-white text-[#367044]"><PackageCheck size={40} /></div><p className="mt-6 text-xs font-black uppercase tracking-[.17em] text-[#ffc8b5]">Order received</p><h1 className="display-font mt-3 text-4xl sm:text-5xl">Thank you for your order!</h1><p className="mx-auto mt-4 max-w-md text-sm leading-6 text-[#f1d6d2]">Your order has been submitted successfully. A confirmation email is on its way.</p></div>
@@ -28,5 +31,6 @@ export default async function ThankYouPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
     </main>
+    </>
   );
 }
