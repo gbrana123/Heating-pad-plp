@@ -1,6 +1,6 @@
 "use client";
 
-import Script from "next/script";
+import { useEffect } from "react";
 
 declare global {
   interface Window {
@@ -16,23 +16,27 @@ type PurchasePixelProps = {
 };
 
 export default function PurchasePixel({ orderId, total, productName, quantity }: PurchasePixelProps) {
-  if (!orderId || total <= 0) return null;
+  useEffect(() => {
+    if (!orderId || total <= 0 || typeof window.fbq !== "function") return;
 
-  const safeOrderId = JSON.stringify(orderId);
-  const safeProductName = JSON.stringify(productName);
+    const storageKey = `meta-purchase-${orderId}`;
+    if (window.sessionStorage.getItem(storageKey)) return;
 
-  return (
-    <Script id="meta-pixel-purchase" strategy="afterInteractive">
-      {`(function(){
-var key='meta-purchase-${safeOrderId}';
-if(sessionStorage.getItem(key))return;
-var send=function(){
-if(typeof window.fbq!=='function'){setTimeout(send,100);return;}
-window.fbq('track','Purchase',{value:${total},currency:'NPR',content_name:${safeProductName},content_type:'product',content_ids:[${safeProductName}],num_items:${quantity}},{eventID:${safeOrderId}});
-sessionStorage.setItem(key,'1');
-};
-send();
-})();`}
-    </Script>
-  );
+    window.fbq(
+      "track",
+      "Purchase",
+      {
+        value: total,
+        currency: "NPR",
+        content_name: productName,
+        content_type: "product",
+        content_ids: [productName],
+        num_items: quantity,
+      },
+      { eventID: orderId },
+    );
+    window.sessionStorage.setItem(storageKey, "1");
+  }, [orderId, productName, quantity, total]);
+
+  return null;
 }
